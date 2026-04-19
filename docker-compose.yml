@@ -1,0 +1,36 @@
+version: "3.9"
+services:
+  user-service:
+    build: ./user-service
+    ports:
+      - "8001:8001"
+  menu-service:
+    build: ./menu-service
+    ports:
+      - "8002:8002"
+  cart-service:
+    build: ./cart-service
+    ports:
+      - "8003:8003"
+  order-service:
+    build: ./order-service
+    ports:
+      - "8004:8004"
+    environment:
+      CART_SERVICE_URL: http://cart-service:8003
+    depends_on:
+      - cart-service
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      USER_SERVICE_URL: http://user-service:8001
+      MENU_SERVICE_URL: http://menu-service:8002
+      CART_SERVICE_URL: http://cart-service:8003
+      ORDER_SERVICE_URL: http://order-service:8004
+    depends_on:
+      - user-service
+      - menu-service
+      - cart-service
+      - order-service
